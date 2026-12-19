@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Manrope, Playfair_Display } from "next/font/google";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -29,19 +28,7 @@ gtag('consent','default',{analytics_storage:v,ad_storage:v,ad_user_data:v,ad_per
 gtag('set','ads_data_redaction',true);
 gtag('js',new Date());gtag('config','${id}');`;
 
-const display = Playfair_Display({
-  subsets: ["latin", "cyrillic"],
-  weight: ["500", "600", "700"],
-  variable: "--font-display",
-  display: "swap",
-});
 
-const body = Manrope({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700", "800"],
-  variable: "--font-body",
-  display: "swap",
-});
 
 export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
@@ -112,7 +99,7 @@ export default async function LocaleLayout({
   const dict = getDict(lang);
 
   return (
-    <html lang={lang} className={`${display.variable} ${body.variable}`}>
+    <html lang={lang}>
       <head>
         {GA_ID && (
           <>

@@ -7,6 +7,12 @@
   Tailwind tokens in tailwind.config.ts as rgb(var(--c-*) / <alpha-value>).
   Light is the default on bare :root; dark is opt-in under [data-theme="dark"].
 */
+/* Self-hosted variable fonts, imported in app/layout.tsx. */
+:root {
+  --font-display: "Playfair Display Variable";
+  --font-body: "Manrope Variable";
+}
+
 :root {
   --c-cream: 246 240 228;   /* #f6f0e4 page background */
   --c-cream2: 239 230 211;  /* #efe6d3 warm secondary surface */
