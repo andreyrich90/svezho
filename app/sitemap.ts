@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { LOCALES, langsOf, type Lang } from "@/lib/langs";
 import { SITE_URL, localePath, isRealPhoto, absUrl } from "@/lib/seo";
-import { INGREDIENT_LANDINGS, recipesWithIngredient, MIN_LANDING_RECIPES } from "@/lib/landings";
+import { MIN_LANDING_RECIPES } from "@/lib/landings";
 import { COLLECTIONS } from "@/lib/collections";
 import { RECIPE_CATEGORIES } from "@/lib/types";
 import { getLifehacks, getRecipes } from "@/lib/content";
@@ -42,16 +42,21 @@ function entries(
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [recipes, lifehacks] = await Promise.all([getRecipes(), getLifehacks()]);
 
+  // The sitemap lists only the pages worth Google's attention, not every URL.
+  // A young domain gets a small crawl allowance, and Google judges the whole
+  // site by what it finds first: in October 2026 it had crawled the full list
+  // of ~585 URLs and indexed 10. So it carries the recipes with a real photo,
+  // the guides, the collections and the lists that lead to them. Left out,
+  // though still reachable and indexable through links: the lifehacks (short
+  // texts on drawn placeholders), the ingredient landings (the same recipe
+  // cards as the categories under another heading) and the about/contact/legal
+  // pages. Put a section back once its pages can stand on their own.
   const staticPaths: [string, number, MetadataRoute.Sitemap[number]["changeFrequency"]][] = [
     ["", 1.0, "daily"],
     ["/recipes", 0.9, "daily"],
     ["/pp", 0.8, "weekly"],
     ["/collections", 0.8, "weekly"],
-    ["/lifehacks", 0.7, "weekly"],
     ["/guides", 0.8, "weekly"],
-    ["/about", 0.4, "monthly"],
-    ["/contacts", 0.3, "yearly"],
-    ["/privacy", 0.2, "yearly"],
   ];
 
   // Lists change when content is added, so they carry the newest content date.
@@ -71,12 +76,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (recipes.filter((r) => r.category === cat).length >= MIN_LANDING_RECIPES)
       out.push(...entries(`/recipes/category/${cat}`, 0.8, "weekly", { lastModified: newest }));
   }
-  for (const l of INGREDIENT_LANDINGS) {
-    if (recipesWithIngredient(recipes, l).length >= MIN_LANDING_RECIPES)
-      out.push(...entries(`/recipes/ingredient/${l.slug}`, 0.8, "weekly", { lastModified: newest }));
-  }
   for (const c of COLLECTIONS) out.push(...entries(`/collections/${c.slug}`, 0.7, "weekly"));
   for (const r of recipes) {
+    if (!isRealPhoto(r.image)) continue;
     const images = [r.image, ...(r.gallery ?? [])].filter(isRealPhoto).map(absUrl);
     out.push(
       ...entries(`/recipes/${r.slug}`, 0.9, "weekly", {
@@ -88,11 +90,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
   for (const g of GUIDES)
     out.push(...entries(`/guides/${g.slug}`, 0.8, "monthly", { lastModified: new Date(g.updated) }));
-  for (const l of lifehacks)
-    out.push(...entries(`/lifehacks/${l.slug}`, 0.6, "monthly", {
-      lastModified: dateOf(l.createdAt),
-      langs: langsOf(l.body),
-    }));
 
   return out;
 }
