@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import sitemap from "@/app/sitemap";
-import { submitIndexNow } from "@/lib/indexnow";
+import { INDEXNOW_KEY, submitIndexNow, type IndexNowEngine } from "@/lib/indexnow";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 //   Daily Vercel cron (vercel.json): only what changed in the last RECENT_DAYS.
 //   GET /api/indexnow?all=1 with the admin password: everything, e.g. once
 //   after setting it up. The password goes in "Authorization: Bearer …" or,
-//   to run it from a browser's address bar, in ?key=….
+//   to run it from a browser's address bar, in ?key=…. Add &engine=bing or
+//   &engine=yandex to send to one engine directly.
 // Only the sitemap's own pages are ever sent, so the worst a stranger could do
 // with this route is repeat a submission; still, it answers only to the admin
 // password, CRON_SECRET, or — while CRON_SECRET is unset — Vercel's cron agent.
@@ -28,7 +29,10 @@ function allowed(req: Request): boolean {
 export async function GET(req: Request) {
   if (!allowed(req)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
-  const all = new URL(req.url).searchParams.get("all") === "1";
+  const params = new URL(req.url).searchParams;
+  const all = params.get("all") === "1";
+  const e = params.get("engine");
+  const engine: IndexNowEngine = e === "bing" || e === "yandex" ? e : "all";
   const since = Date.now() - RECENT_DAYS * 86_400_000;
   const entries = await sitemap();
   const urls = entries
@@ -36,9 +40,12 @@ export async function GET(req: Request) {
     .map((e) => e.url);
 
   try {
-    const { status, sent } = await submitIndexNow(urls);
+    const { status, sent, detail } = await submitIndexNow(urls, engine);
     const ok = status === 200 || status === 202 || status === 204;
-    return NextResponse.json({ ok, status, sent, mode: all ? "all" : `last ${RECENT_DAYS} days` }, { status: ok ? 200 : 502 });
+    return NextResponse.json(
+      { ok, status, sent, engine, mode: all ? "all" : `last ${RECENT_DAYS} days`, detail, keyFile: `/${INDEXNOW_KEY}.txt` },
+      { status: ok ? 200 : 502 }
+    );
   } catch (e) {
     return NextResponse.json({ ok: false, error: String(e) }, { status: 502 });
   }
