@@ -1,4 +1,4 @@
-import type { Recipe } from "./types";
+import { touched, type Recipe } from "./types";
 
 // Photos for recipes that live in the repo (public/img/recipes/<slug>/),
 // keyed by recipe slug. They fill in only what the database leaves empty:
@@ -78,6 +78,9 @@ export const RECIPE_PHOTOS: Record<string, { cover?: boolean; steps?: number }> 
 
 const isPlaceholder = (src?: string | null) => !src || !src.trim() || /\.svg(\?|$)/i.test(src);
 
+// When the photos above were last added; lastmod for the pages they changed.
+const PHOTOS_REVISED = "2026-09-27T16:26:02Z";
+
 export function withRepoPhotos(r: Recipe): Recipe {
   const p = RECIPE_PHOTOS[r.slug];
   if (!p) return r;
@@ -87,5 +90,6 @@ export function withRepoPhotos(r: Recipe): Recipe {
     p.steps && !(r.gallery && r.gallery.length)
       ? Array.from({ length: p.steps }, (_, i) => `${base}/step-${i + 1}.webp`)
       : r.gallery;
-  return { ...r, image, gallery };
+  if (image === r.image && gallery === r.gallery) return r;
+  return touched({ ...r, image, gallery }, PHOTOS_REVISED);
 }

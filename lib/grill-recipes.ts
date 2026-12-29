@@ -6,6 +6,8 @@
 // scripts/grill-sql.ts writes the same object into supabase/grill_recipes.sql —
 // once that has run the row carries `ua` and the database wins again.
 
+import { touched } from "./types";
+
 type L = { ru: string; en: string; ua: string };
 type LL = { ru: string[]; en: string[]; ua: string[] };
 
@@ -685,9 +687,15 @@ export function withGrillText<
     ingredients: unknown;
     steps: unknown;
     tags: unknown;
+    createdAt: string;
+    updatedAt?: string;
   },
 >(r: R): R {
   const g = GRILL_RECIPES[r.slug];
-  if (!g || r.title.ua) return r;
-  return { ...r, ...g };
+  if (!g) return r;
+  if (r.title.ua) return touched(r, GRILL_REVISED);
+  return touched({ ...r, ...g }, GRILL_REVISED);
 }
+
+// When this text replaced the broken import; lastmod for these seven pages.
+const GRILL_REVISED = "2026-10-25T19:32:36Z";

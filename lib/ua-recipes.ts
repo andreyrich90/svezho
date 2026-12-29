@@ -3,6 +3,8 @@
 // in, and scripts/ua-sql.ts turns the same object into the SQL that updates the
 // live `recipes` rows — one source, so the site and the database cannot drift.
 
+import { touched } from "./types";
+
 export interface UaRecipe {
   title: string;
   description: string;
@@ -10,6 +12,9 @@ export interface UaRecipe {
   steps: string[];
   tags: string[];
 }
+
+// When these translations went live; lastmod for the recipes they cover.
+const UA_REVISED = "2026-10-25T17:38:09Z";
 
 export const UA_RECIPES: Record<string, UaRecipe> = {
   "ovsyanka-s-yagodami": {
@@ -725,16 +730,21 @@ export function withUaRecipe<
     ingredients: { ua?: string[] };
     steps: { ua?: string[] };
     tags: { ua?: string[] };
+    createdAt: string;
+    updatedAt?: string;
   },
 >(r: R): R {
   const ua = UA_RECIPES[r.slug];
-  if (!ua || r.title.ua) return r;
-  return {
+  if (!ua) return r;
+  // The Ukrainian page has existed since UA_REVISED, whether its text now comes
+  // from here or from the row scripts/ua-sql.ts wrote.
+  if (r.title.ua) return touched(r, UA_REVISED);
+  return touched({
     ...r,
     title: { ...r.title, ua: ua.title },
     description: { ...r.description, ua: ua.description },
     ingredients: { ...r.ingredients, ua: ua.ingredients },
     steps: { ...r.steps, ua: ua.steps },
     tags: { ...r.tags, ua: ua.tags },
-  };
+  }, UA_REVISED);
 }

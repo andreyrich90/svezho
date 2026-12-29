@@ -1,4 +1,5 @@
 import type { Localized } from "./langs";
+import { touched } from "./types";
 
 // Lifehack copy kept out of the long seed arrays:
 //  • LIFEHACK_SUMMARIES — the card text and the meta description. Written at
@@ -201,7 +202,14 @@ const MIN_SUMMARY = 200;
  *  still a short teaser, so text later written at full length (e.g. from the
  *  admin) always wins over this file. */
 export function withLifehackCopy<
-  L extends { slug: string; title: Localized; summary: Localized; body: Localized<string[]> },
+  L extends {
+    slug: string;
+    title: Localized;
+    summary: Localized;
+    body: Localized<string[]>;
+    createdAt: string;
+    updatedAt?: string;
+  },
 >(l: L): L {
   const ua = UA_LIFEHACKS[l.slug];
   const sum = LIFEHACK_SUMMARIES[l.slug];
@@ -212,10 +220,14 @@ export function withLifehackCopy<
       if (sum[k] && (!cur || cur.length < MIN_SUMMARY)) summary[k] = sum[k];
     }
   }
-  return {
+  const out = {
     ...l,
     summary,
     title: ua && !l.title.ua ? { ...l.title, ua: ua.title } : l.title,
     body: ua && !l.body.ua ? { ...l.body, ua: ua.body } : l.body,
   };
+  return ua || sum ? touched(out, COPY_REVISED) : out;
 }
+
+// When the Ukrainian text and the longer summaries went live.
+const COPY_REVISED = "2026-10-25T17:38:09Z";

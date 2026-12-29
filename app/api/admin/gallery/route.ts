@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import sharp from "sharp";
 import { requireAdmin, IMAGE_BUCKET } from "@/lib/adminAuth";
 import { getServerSupabase, isSupabaseConfigured } from "@/lib/supabase/admin";
+import { refreshSite } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -66,5 +67,6 @@ export async function POST(req: Request) {
   const upd = await supabase.from("recipes").update({ gallery }).eq("slug", slug);
   if (upd.error) return NextResponse.json({ error: upd.error.message }, { status: 500 });
 
+  refreshSite();
   return NextResponse.json({ ok: true, gallery });
 }

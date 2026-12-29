@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import RecipeCard from "./RecipeCard";
 import { useLang, useT } from "./DictProvider";
 import { pick } from "@/lib/langs";
@@ -12,17 +12,30 @@ export default function RecipeExplorer({
   initialPpOnly = false,
   initialCategory = "all",
   initialQuery = "",
+  readUrl = false,
 }: {
   recipes: Recipe[];
   initialPpOnly?: boolean;
   initialCategory?: string;
   initialQuery?: string;
+  /** Pick up ?q= and ?cat= from the address bar after hydration. Read here
+   *  rather than on the server so the page holding it stays cacheable. */
+  readUrl?: boolean;
 }) {
   const t = useT();
   const lang = useLang();
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<string>(initialCategory);
   const [ppOnly, setPpOnly] = useState(initialPpOnly);
+
+  useEffect(() => {
+    if (!readUrl) return;
+    const p = new URLSearchParams(window.location.search);
+    const q = p.get("q");
+    const cat = p.get("cat");
+    if (q) setQuery(q);
+    if (cat) setCategory(cat);
+  }, [readUrl]);
 
   // Categories actually present in the data, in the canonical order.
   const cats = useMemo(() => {

@@ -6,7 +6,7 @@ import { isLang } from "@/lib/langs";
 import { COLLECTIONS } from "@/lib/collections";
 import { getCollectionCovers, getRecipes } from "@/lib/content";
 
-export const revalidate = 30;
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

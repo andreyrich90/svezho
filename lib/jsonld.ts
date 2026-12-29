@@ -41,7 +41,6 @@ export function recipeJsonLd(recipe: Recipe, lang: Lang, categoryName?: string) 
       return {
         "@type": "HowToStep",
         position: i + 1,
-        name: `${i + 1}`,
         text,
         url: `${url}#step-${i + 1}`,
         ...(isRealPhoto(photo) ? { image: absUrl(photo) } : {}),

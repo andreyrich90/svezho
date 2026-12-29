@@ -3,11 +3,10 @@ import RecipeExplorer from "@/components/RecipeExplorer";
 import { getDict } from "@/lib/i18n";
 import { alternates } from "@/lib/seo";
 import { isLang, type Lang } from "@/lib/langs";
-import { getPpRecipes } from "@/lib/content";
+import { getPpRecipes, toCard } from "@/lib/content";
 
-// Re-read from the database in the background at most every 30s (ISR),
-// so new recipes added via SQL appear without a redeploy.
-export const revalidate = 30;
+// Cached for an hour (ISR); admin writes drop the cache at once (lib/revalidate.ts).
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -42,7 +41,7 @@ export default async function PpPage({
         </h1>
         <p className="mt-2 text-muted">{t["home.pp.subtitle"]}</p>
       </header>
-      <RecipeExplorer recipes={recipes} initialPpOnly />
+      <RecipeExplorer recipes={recipes.map((r) => toCard(r, lang))} initialPpOnly />
     </div>
   );
 }

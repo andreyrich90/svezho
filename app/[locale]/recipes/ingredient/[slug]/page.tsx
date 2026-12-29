@@ -12,7 +12,7 @@ import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/jsonld";
 import { INGREDIENT_LANDINGS, ingredientLanding, recipesWithIngredient, MIN_LANDING_RECIPES } from "@/lib/landings";
 import { getRecipes } from "@/lib/content";
 
-export const revalidate = 60;
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

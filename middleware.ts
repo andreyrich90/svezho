@@ -13,6 +13,17 @@ export function middleware(req: NextRequest) {
   if (hasLocale) return NextResponse.next();
 
   const url = req.nextUrl.clone();
+
+  // A locale written another way — "/RU", or "/uk", the standard code for
+  // Ukrainian, which this site spells "ua" — goes to its real prefix instead
+  // of being taken for a page under the default language and ending in a 404.
+  const [, first = "", ...rest] = pathname.split("/");
+  const alias = first.toLowerCase() === "uk" ? "ua" : first.toLowerCase();
+  if (first && LOCALES.some((l) => l === alias)) {
+    url.pathname = `/${alias}${rest.length ? `/${rest.join("/")}` : ""}`;
+    return NextResponse.redirect(url, 308);
+  }
+
   url.pathname = `/${DEFAULT_LANG}${pathname === "/" ? "" : pathname}`;
   // Permanent: these paths never change, so search engines should move their
   // signals to the localized URL instead of keeping the bare one around.

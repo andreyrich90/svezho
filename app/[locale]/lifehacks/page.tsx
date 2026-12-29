@@ -5,9 +5,8 @@ import { alternates } from "@/lib/seo";
 import { isLang } from "@/lib/langs";
 import { getLifehacks } from "@/lib/content";
 
-// Re-read from the database in the background at most every 30s (ISR),
-// so new recipes added via SQL appear without a redeploy.
-export const revalidate = 30;
+// Cached for an hour (ISR); admin writes drop the cache at once (lib/revalidate.ts).
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,

@@ -18,9 +18,8 @@ import { getRecipe, getRecipes } from "@/lib/content";
 // Ad unit id created in AdSense for the in-article placement (optional).
 const AD_SLOT_ARTICLE = process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE || "";
 
-// Re-read from the database in the background at most every 30s (ISR),
-// so new recipes added via SQL appear without a redeploy.
-export const revalidate = 30;
+// Cached for an hour (ISR); admin writes drop the cache at once (lib/revalidate.ts).
+export const revalidate = 3600;
 
 export const dynamicParams = true;
 

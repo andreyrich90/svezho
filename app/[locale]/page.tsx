@@ -17,9 +17,8 @@ import { isRealPhoto } from "@/lib/seo";
 import type { Recipe } from "@/lib/types";
 import { getCollectionCovers, getLifehacks, getPpRecipes, getRecipes } from "@/lib/content";
 
-// Re-read from the database in the background at most every 30s (ISR),
-// so new recipes added via SQL appear without a redeploy.
-export const revalidate = 30;
+// Cached for an hour (ISR); admin writes drop the cache at once (lib/revalidate.ts).
+export const revalidate = 3600;
 
 export default async function HomePage({
   params,

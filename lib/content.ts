@@ -1,6 +1,7 @@
 import { SEED_LIFEHACKS, SEED_RECIPES } from "./data";
 import { getServerSupabase, isSupabaseConfigured } from "./supabase/admin";
 import type { Lifehack, Recipe } from "./types";
+import { pick, type Lang, type Localized } from "./langs";
 import { withRepoPhotos } from "./recipe-photos";
 import { withUaRecipe } from "./ua-recipes";
 import { withGrillText } from "./grill-recipes";
@@ -60,7 +61,17 @@ export async function getRecipes(): Promise<Recipe[]> {
       .select("*")
       .order("created_at", { ascending: false });
     if (error || !data || data.length === 0) return SEED;
-    return data.map(mapRecipe);
+    // The database wins for every slug it holds, and the built-in recipes fill
+    // in the rest. Twelve of them (all of "8 рецептов курицы", the onion rings,
+    // two cutlets, the courgette fritters) were written into the seed with SQL
+    // files to add them that never ran, so for months they answered 404 while
+    // collections, landings and Pinterest pins pointed at them. A recipe is
+    // removed for good by deleting it from lib/data.ts, not only from the table.
+    const fromDb = data.map(mapRecipe);
+    const inDb = new Set(fromDb.map((r) => r.slug));
+    return [...fromDb, ...SEED.filter((r) => !inDb.has(r.slug))].sort(
+      (a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)
+    );
   } catch {
     return SEED;
   }
@@ -127,4 +138,23 @@ export async function getLifehacks(): Promise<Lifehack[]> {
 export async function getLifehack(slug: string): Promise<Lifehack | null> {
   const all = await getLifehacks();
   return all.find((l) => l.slug === slug) ?? null;
+}
+
+/** A recipe cut down to what a card and the list filter read, in one language.
+ *  Lists hand recipes to a client component, which serialises them into the
+ *  page: whole recipes in every language were ~200 KB on /recipes alone. */
+export function toCard(r: Recipe, lang: Lang): Recipe {
+  const one = <T,>(v: Localized<T>): Localized<T> => {
+    const x = pick(v, lang);
+    return { ru: x, en: x, ua: x };
+  };
+  return {
+    ...r,
+    gallery: [],
+    title: one(r.title),
+    description: one(r.description),
+    tags: one(r.tags),
+    ingredients: one(r.ingredients),
+    steps: { ru: [], en: [] },
+  };
 }

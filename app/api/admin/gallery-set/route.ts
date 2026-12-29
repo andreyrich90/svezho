@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/adminAuth";
 import { getServerSupabase, isSupabaseConfigured } from "@/lib/supabase/admin";
+import { refreshSite } from "@/lib/revalidate";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,5 +37,6 @@ export async function POST(req: Request) {
     .eq("slug", slug);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  refreshSite();
   return NextResponse.json({ ok: true, gallery });
 }

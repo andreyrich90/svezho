@@ -5,11 +5,12 @@ import PopularLinks from "@/components/PopularLinks";
 import { getDict } from "@/lib/i18n";
 import { isLang, type Lang } from "@/lib/langs";
 import { alternates } from "@/lib/seo";
-import { getRecipes } from "@/lib/content";
+import { getRecipes, toCard } from "@/lib/content";
 
-// Re-read from the database in the background at most every 30s (ISR),
-// so new recipes added via SQL appear without a redeploy.
-export const revalidate = 30;
+// Re-read from the database in the background at most hourly (ISR), so new
+// recipes added in the admin appear without a redeploy. The page must not read
+// searchParams: that alone made it render per request, uncached.
+export const revalidate = 3600;
 
 export async function generateMetadata({
   params,
@@ -28,16 +29,13 @@ export async function generateMetadata({
 
 export default async function RecipesPage({
   params,
-  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ cat?: string; q?: string }>;
 }) {
   const { locale } = await params;
-  const { cat, q } = await searchParams;
   const lang: Lang = isLang(locale) ? locale : "ru";
   const t = getDict(lang);
-  const recipes = await getRecipes();
+  const recipes = (await getRecipes()).map((r) => toCard(r, lang));
 
   return (
     <div className="mx-auto max-w-content px-5 py-12 sm:px-8">
@@ -48,7 +46,7 @@ export default async function RecipesPage({
       <div className="mb-8">
         <CategoryChips />
       </div>
-      <RecipeExplorer recipes={recipes} initialCategory={cat || "all"} initialQuery={q || ""} />
+      <RecipeExplorer recipes={recipes} readUrl />
 
       <PopularLinks lang={lang} />
     </div>

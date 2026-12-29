@@ -168,6 +168,11 @@ export const COLLECTIONS: Collection[] = [
   },
 ];
 
+/** Below this many live recipes a collection is thin: noindex and out of the
+ *  sitemap. Its slugs must all resolve, but a missing recipe must not leave an
+ *  empty page in Google's index (it did: "8 рецептов курицы" showed none). */
+export const MIN_COLLECTION_RECIPES = 4;
+
 export function findCollection(slug: string): Collection | undefined {
   return COLLECTIONS.find((c) => c.slug === slug);
 }

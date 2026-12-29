@@ -10,9 +10,8 @@ import { alternates, absUrl, isRealPhoto, ogLocale, OG_FALLBACK } from "@/lib/se
 import { articleJsonLd, breadcrumbJsonLd, jsonLdScript } from "@/lib/jsonld";
 import { getLifehack, getLifehacks } from "@/lib/content";
 
-// Re-read from the database in the background at most every 30s (ISR),
-// so new recipes added via SQL appear without a redeploy.
-export const revalidate = 30;
+// Cached for an hour (ISR); admin writes drop the cache at once (lib/revalidate.ts).
+export const revalidate = 3600;
 
 export const dynamicParams = true;
 

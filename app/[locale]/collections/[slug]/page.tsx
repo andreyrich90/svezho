@@ -8,10 +8,10 @@ import { isLang, pick, LOCALES, type Lang } from "@/lib/langs";
 import { href } from "@/lib/nav";
 import { alternates } from "@/lib/seo";
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/jsonld";
-import { COLLECTIONS, findCollection } from "@/lib/collections";
+import { COLLECTIONS, MIN_COLLECTION_RECIPES, findCollection } from "@/lib/collections";
 import { getCollectionCover, getCollectionRecipes } from "@/lib/content";
 
-export const revalidate = 30;
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -27,10 +27,12 @@ export async function generateMetadata({
   const lang: Lang = isLang(locale) ? locale : "ru";
   const c = findCollection(slug);
   if (!c) return { title: "404" };
+  const count = (await getCollectionRecipes(c.recipeSlugs)).length;
   return {
     title: pick(c.title, lang),
     description: pick(c.description, lang),
     alternates: alternates(`/collections/${c.slug}`, lang),
+    robots: count < MIN_COLLECTION_RECIPES ? { index: false, follow: true } : undefined,
   };
 }
 

@@ -12,9 +12,9 @@ import { alternates, ogLocale, OG_FALLBACK } from "@/lib/seo";
 import { categoryLanding, MIN_LANDING_RECIPES } from "@/lib/landings";
 import { breadcrumbJsonLd, itemListJsonLd, jsonLdScript } from "@/lib/jsonld";
 import { RECIPE_CATEGORIES, type RecipeCategory } from "@/lib/types";
-import { getRecipes } from "@/lib/content";
+import { getRecipes, toCard } from "@/lib/content";
 
-export const revalidate = 30;
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 function isCategory(v: string): v is RecipeCategory {
@@ -103,7 +103,7 @@ export default async function CategoryPage({
       </div>
 
       {/* Reuse the explorer, pre-filtered to this category so search + PP toggle still work. */}
-      <RecipeExplorer recipes={inCat} />
+      <RecipeExplorer recipes={inCat.map((r) => toCard(r, lang))} />
 
       <PopularLinks lang={lang} />
     </div>

@@ -18,7 +18,7 @@ import { getRecipes } from "@/lib/content";
 // Ad unit for in-article placement (optional; renders nothing when unset).
 const AD_SLOT_ARTICLE = process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE || "";
 
-export const revalidate = 300;
+export const revalidate = 3600;
 export const dynamicParams = false;
 
 export function generateStaticParams() {
